@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack Pro — BCA Final Year Project</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+<header class="app-header">
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24">
+      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+    </svg>
+  </div>
+  <span class="logo-text">FIT<span>TRACK</span> PRO</span>
+  <div class="header-date" id="hdr-date">—</div>
+</header>
+
+<!-- ══════════════════════════════════════
+     APP BODY
+══════════════════════════════════════ -->
+<div class="app-body">
+
+  <!-- ── SIDEBAR NAVIGATION ── -->
+  <nav class="sidebar">
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" onclick="nav('dashboard')">
+      <svg viewBox="0 0 24 24">
+        <rect x="3"  y="3"  width="7" height="7" rx="1"/>
+        <rect x="14" y="3"  width="7" height="7" rx="1"/>
+        <rect x="3"  y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Dashboard
+    </button>
+
+    <div class="nav-section">Tracking</div>
+    <button class="nav-item" onclick="nav('workout')">
+      <svg viewBox="0 0 24 24">
+        <path d="M6 4v16M18 4v16M3 8h4M17 8h4M3 16h4M17 16h4"/>
+      </svg>
+      Workout Log
+    </button>
+    <button class="nav-item" onclick="nav('steps')">
+      <svg viewBox="0 0 24 24">
+        <path d="M5 18l4-8 4 4 4-10"/>
+        <circle cx="19" cy="17" r="2"/>
+      </svg>
+      Steps &amp; Calories
+    </button>
+    <button class="nav-item" onclick="nav('water')">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2C8 7 6 10 6 14a6 6 0 0012 0c0-4-2-7-6-12z"/>
+      </svg>
+      Hydration
+    </button>
+
+    <div class="nav-section">Tools</div>
+    <button class="nav-item" onclick="nav('bmi')">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 8v4l3 3"/>
+      </svg>
+      BMI Calculator
+    </button>
+    <button class="nav-item" onclick="nav('plans')">
+      <svg viewBox="0 0 24 24">
+        <path d="M9 11l3 3L22 4"/>
+        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+      </svg>
+      Workout Plans
+    </button>
+  </nav>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main">
+
+    <!-- ════════════════════════════════
+         PAGE: DASHBOARD
+    ════════════════════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">DASHBOARD</div>
+      <div class="page-sub">Your fitness at a glance · <span id="dash-date">Today</span></div>
+
+      <!-- Top metric cards -->
+      <div class="grid-4">
+        <div class="metric green">
+          <div class="metric-label">Steps Today</div>
+          <div class="metric-value" id="d-steps">0</div>
+          <div class="metric-unit">Goal: 10,000</div>
+        </div>
+        <div class="metric amber">
+          <div class="metric-label">Calories Burned</div>
+          <div class="metric-value" id="d-cal">0</div>
+          <div class="metric-unit">kcal total</div>
+        </div>
+        <div class="metric blue">
+          <div class="metric-label">Water Intake</div>
+          <div class="metric-value" id="d-water">0</div>
+          <div class="metric-unit">cups · goal 8</div>
+        </div>
+        <div class="metric coral">
+          <div class="metric-label">Workouts</div>
+          <div class="metric-value" id="d-wcount">0</div>
+          <div class="metric-unit">sessions today</div>
+        </div>
+      </div>
+
+      <!-- Weekly goals + Calorie split -->
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card">
+          <div class="card-title">Weekly Goals</div>
+          <div class="prog-wrap">
+            <div class="prog-label-row">
+              <span>Steps</span><span id="wp-steps-lbl">0 / 70,000</span>
+            </div>
+            <div class="prog-bar">
+              <div class="prog-fill" id="wp-steps" style="background:var(--green); width:0%"></div>
+            </div>
+          </div>
+          <div class="prog-wrap">
+            <div class="prog-label-row">
+              <span>Hydration</span><span id="wp-water-lbl">0 / 56 cups</span>
+            </div>
+            <div class="prog-bar">
+              <div class="prog-fill" id="wp-water" style="background:var(--blue); width:0%"></div>
+            </div>
+          </div>
+          <div class="prog-wrap" style="margin-bottom:0;">
+            <div class="prog-label-row">
+              <span>Workouts</span><span id="wp-workout-lbl">0 / 5</span>
+            </div>
+            <div class="prog-bar">
+              <div class="prog-fill" id="wp-workout" style="background:var(--amber); width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Daily Calorie Split</div>
+          <div style="display:flex; flex-direction:column; gap:12px; padding-top:4px;">
+            <div>
+              <div class="prog-label-row">
+                <span>Workout burns</span>
+                <span id="dcal-workout" style="color:var(--coral);">0 kcal</span>
+              </div>
+              <div class="prog-bar">
+                <div class="prog-fill" id="dp-workout" style="background:var(--coral); width:0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="prog-label-row">
+                <span>Step burns</span>
+                <span id="dcal-steps" style="color:var(--green);">0 kcal</span>
+              </div>
+              <div class="prog-bar">
+                <div class="prog-fill" id="dp-steps" style="background:var(--green); width:0%"></div>
+              </div>
+            </div>
+            <div class="prog-label-row">
+              <span>Total</span>
+              <span id="dcal-total" style="color:var(--amber); font-family:var(--font-mono);">0 kcal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent workouts + Step chart -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Recent Workouts</div>
+          <div id="d-recent"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">7-Day Step Chart</div>
+          <div class="bar-chart" id="step-chart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════
+         PAGE: WORKOUT LOG
+    ════════════════════════════════ -->
+    <div class="page" id="page-workout">
+      <div class="page-title">WORKOUT LOG</div>
+      <div class="page-sub">Track every session, every rep.</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+
+        <!-- Log form -->
+        <div class="card">
+          <div class="card-title">Log a Session</div>
+
+          <div class="form-group">
+            <label>Exercise Type</label>
+            <select id="w-type">
+              <option>Running</option>
+              <option>Cycling</option>
+              <option>Swimming</option>
+              <option>Gym / Weights</option>
+              <option>Yoga</option>
+              <option>HIIT</option>
+              <option>Walking</option>
+              <option>Pilates</option>
+              <option>Boxing</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>Duration (min)</label>
+              <input type="number" id="w-dur" value="30" min="1" max="480" />
+            </div>
+            <div class="form-group">
+              <label>Intensity</label>
+              <select id="w-intensity">
+                <option value="low">Low</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Notes (optional)</label>
+            <textarea id="w-notes" placeholder="e.g. Morning run, felt strong today..."></textarea>
+          </div>
+
+          <button class="btn btn-primary btn-full" style="margin-top:12px;" onclick="logWorkout()">
+            + Log Workout
+          </button>
+        </div>
+
+        <!-- Today's sessions -->
+        <div class="card">
+          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+            Today's Sessions
+            <span class="badge badge-green" id="w-count-badge">0 sessions</span>
+          </div>
+          <div id="workout-list" style="max-height:340px; overflow-y:auto;">
+            <div class="empty">
+              <span class="icon">🏃</span>No workouts yet.<br>Log your first session!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full history -->
+      <div class="card">
+        <div class="card-title">History — All Sessions</div>
+        <div id="workout-history">
+          <div class="empty">
+            <span class="icon">📋</span>Your workout history will appear here.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════
+         PAGE: STEPS & CALORIES
+    ════════════════════════════════ -->
+    <div class="page" id="page-steps">
+      <div class="page-title">STEPS &amp; CALORIES</div>
+      <div class="page-sub">Every step counts.</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+
+        <!-- Step ring + controls -->
+        <div class="card" style="text-align:center;">
+          <div class="card-title" style="text-align:left;">Daily Steps</div>
+
+          <div class="ring-wrap">
+            <svg viewBox="0 0 150 150">
+              <circle cx="75" cy="75" r="60" stroke="var(--bg4)" stroke-width="12" fill="none"/>
+              <circle id="step-ring"
+                cx="75" cy="75" r="60"
+                stroke="var(--green)" stroke-width="12" fill="none"
+                stroke-linecap="round"
+                stroke-dasharray="377" stroke-dashoffset="377"
+                style="transition: stroke-dashoffset 0.6s ease;"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num" id="ring-val">0</div>
+              <div class="ring-lbl">/ 10,000</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-bottom:10px;">
+            <button class="btn btn-sm" onclick="addSteps(500)">+500</button>
+            <button class="btn btn-sm" onclick="addSteps(1000)">+1k</button>
+            <button class="btn btn-sm" onclick="addSteps(2000)">+2k</button>
+            <button class="btn btn-primary btn-sm" onclick="addSteps(5000)">+5k</button>
+          </div>
+
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <input type="number" id="custom-steps" placeholder="Custom steps" style="width:130px;" />
+            <button class="btn btn-sm" onclick="addCustomSteps()">Add</button>
+          </div>
+          <button class="btn btn-danger btn-sm" style="margin-top:8px;" onclick="resetSteps()">
+            Reset steps
+          </button>
+        </div>
+
+        <!-- Step stats -->
+        <div class="card">
+          <div class="card-title">Stats</div>
+          <div style="display:flex; flex-direction:column; gap:14px; padding-top:4px;">
+
+            <div class="metric amber" style="background:var(--bg3);">
+              <div class="metric-label">Estimated Calories</div>
+              <div class="metric-value" id="step-cal-big" style="font-size:44px;">0</div>
+              <div class="metric-unit">kcal from steps</div>
+            </div>
+
+            <div style="background:var(--bg3); border:1px solid var(--border); border-radius:var(--r); padding:12px; font-size:13px;">
+              <div class="hist-row">
+                <span style="color:var(--text2);">Steps taken</span>
+                <span id="stat-steps" style="font-family:var(--font-mono); font-weight:500;">0</span>
+              </div>
+              <div class="hist-row">
+                <span style="color:var(--text2);">Distance</span>
+                <span id="stat-dist" style="font-family:var(--font-mono); font-weight:500;">0.00 km</span>
+              </div>
+              <div class="hist-row" style="border:none;">
+                <span style="color:var(--text2);">Step rate</span>
+                <span style="font-family:var(--font-mono); font-weight:500;">~0.04 kcal/step</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="prog-label-row">
+                <span style="font-size:12px; color:var(--text2);">Goal progress</span>
+                <span id="step-pct-lbl" style="font-size:12px; color:var(--green);">0%</span>
+              </div>
+              <div class="prog-bar" style="height:8px;">
+                <div class="prog-fill" id="step-prog" style="background:var(--green); width:0%;"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════
+         PAGE: HYDRATION
+    ════════════════════════════════ -->
+    <div class="page" id="page-water">
+      <div class="page-title">HYDRATION</div>
+      <div class="page-sub">Stay hydrated, stay sharp.</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+
+        <!-- Cup tracker -->
+        <div class="card">
+          <div class="card-title" style="display:flex; justify-content:space-between;">
+            Daily Water Intake
+            <span class="badge badge-blue" id="water-badge">0 / 8 cups</span>
+          </div>
+
+          <div style="text-align:center; padding:0.5rem 0;">
+            <div style="font-family:var(--font-display); font-size:64px; color:var(--blue); line-height:1;"
+                 id="water-big">0</div>
+            <div style="font-size:13px; color:var(--text2); margin-bottom:1rem;">cups consumed today</div>
+            <div class="prog-bar" style="height:10px; margin-bottom:1.25rem;">
+              <div class="prog-fill" id="water-prog" style="background:var(--blue); width:0%;"></div>
+            </div>
+          </div>
+
+          <div class="water-cups" id="water-cups"></div>
+
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+            <button class="btn btn-sm" onclick="addWater(1)">+1 cup</button>
+            <button class="btn btn-primary btn-sm" onclick="addWater(2)">+2 cups</button>
+            <button class="btn btn-danger btn-sm" onclick="resetWater()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Hydration tips -->
+        <div class="card">
+          <div class="card-title">Hydration Tips</div>
+          <div style="display:flex; flex-direction:column; gap:14px; padding-top:4px;">
+            <div style="background:var(--blue-dim); border:1px solid rgba(74,158,255,0.2); border-radius:var(--r); padding:12px; font-size:13px; color:var(--text2); line-height:1.6;">
+              <strong style="color:var(--blue); display:block; margin-bottom:4px;">Morning Start</strong>
+              Drink a full glass first thing in the morning to rehydrate after sleep and kickstart metabolism.
+            </div>
+            <div style="background:var(--green-dim); border:1px solid rgba(46,204,143,0.2); border-radius:var(--r); padding:12px; font-size:13px; color:var(--text2); line-height:1.6;">
+              <strong style="color:var(--green); display:block; margin-bottom:4px;">During Workouts</strong>
+              Add 1–2 extra cups for every 30 min of exercise. Sweat increases fluid loss significantly.
+            </div>
+            <div style="background:var(--amber-dim); border:1px solid rgba(245,166,35,0.2); border-radius:var(--r); padding:12px; font-size:13px; color:var(--text2); line-height:1.6;">
+              <strong style="color:var(--amber); display:block; margin-bottom:4px;">Daily Goal</strong>
+              8 cups (~2 litres) is the standard goal. Hot weather or intense activity may require more.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════
+         PAGE: BMI CALCULATOR
+    ════════════════════════════════ -->
+    <div class="page" id="page-bmi">
+      <div class="page-title">BMI CALCULATOR</div>
+      <div class="page-sub">Body Mass Index — a quick health reference.</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+
+        <!-- Input form + BMI scale -->
+        <div class="card">
+          <div class="card-title">Your Details</div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>Height (cm)</label>
+              <input type="number" id="bmi-h" value="170" min="100" max="250" />
+            </div>
+            <div class="form-group">
+              <label>Weight (kg)</label>
+              <input type="number" id="bmi-w" value="65" min="20" max="400" />
+            </div>
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" id="bmi-age" value="21" min="5" max="100" />
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select id="bmi-gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="calcBMI()">Calculate BMI</button>
+
+          <div style="margin-top:1.25rem;">
+            <div class="card-title">BMI Scale</div>
+            <div class="bmi-bar">
+              <div class="bmi-bar-inner"></div>
+              <div class="bmi-needle-el" id="bmi-needle" style="left:5%"></div>
+            </div>
+            <div class="bmi-scale">
+              <span>Underweight<br>&lt;18.5</span>
+              <span style="text-align:center;">Normal<br>18.5–25</span>
+              <span style="text-align:center;">Overweight<br>25–30</span>
+              <span style="text-align:right;">Obese<br>&gt;30</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result + reference table -->
+        <div class="card">
+          <div class="card-title">Result</div>
+
+          <div class="bmi-result-box">
+            <div class="bmi-big" id="bmi-val">—</div>
+            <div class="bmi-category" id="bmi-cat">Enter your details</div>
+            <div class="bmi-advice" id="bmi-advice">
+              Fill in your height and weight on the left, then click Calculate.
+            </div>
+          </div>
+
+          <div style="margin-top:1rem;">
+            <div class="card-title">Reference Ranges</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+              <div style="background:var(--blue-dim); border:1px solid rgba(74,158,255,0.2); padding:10px; border-radius:var(--r);">
+                <div style="font-weight:600; color:var(--blue);">Below 18.5</div>
+                <div style="color:var(--text2); margin-top:2px;">Underweight</div>
+              </div>
+              <div style="background:var(--green-dim); border:1px solid rgba(46,204,143,0.2); padding:10px; border-radius:var(--r);">
+                <div style="font-weight:600; color:var(--green);">18.5 – 24.9</div>
+                <div style="color:var(--text2); margin-top:2px;">Normal weight</div>
+              </div>
+              <div style="background:var(--amber-dim); border:1px solid rgba(245,166,35,0.2); padding:10px; border-radius:var(--r);">
+                <div style="font-weight:600; color:var(--amber);">25.0 – 29.9</div>
+                <div style="color:var(--text2); margin-top:2px;">Overweight</div>
+              </div>
+              <div style="background:var(--coral-dim); border:1px solid rgba(255,107,107,0.2); padding:10px; border-radius:var(--r);">
+                <div style="font-weight:600; color:var(--coral);">30.0 and above</div>
+                <div style="color:var(--text2); margin-top:2px;">Obese</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════
+         PAGE: WORKOUT PLANS
+    ════════════════════════════════ -->
+    <div class="page" id="page-plans">
+      <div class="page-title">WORKOUT PLANS</div>
+      <div class="page-sub">Structured programs for every goal.</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <div class="card-title">Choose a Plan</div>
+          <div id="plan-list"></div>
+        </div>
+
+        <div class="card" id="plan-detail-card">
+          <div class="card-title" id="plan-detail-title">Select a plan to view details</div>
+          <div id="plan-detail-body">
+            <div class="empty">
+              <span class="icon">📋</span>Choose a plan on the left<br>to see its weekly schedule.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="today-plan-card">
+        <div class="card-title" id="today-plan-title">Today's Workout</div>
+        <div id="today-plan-body">
+          <div class="empty">Select a plan to see today's exercises.</div>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /main -->
+</div><!-- /app-body -->
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast"></div>
+
+<!-- Application Logic -->
+<script src="app.js"></script>
+
+</body>
+</html>
